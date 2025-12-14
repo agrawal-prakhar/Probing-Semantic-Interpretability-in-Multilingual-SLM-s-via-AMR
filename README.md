@@ -1,36 +1,64 @@
-﻿# Interpretable-Multilingual-AMR
+# Probing Semantic Interpretability in Multilingual LLMs via AMR
 
-What the Two Files Do
+This project investigates how semantic information is encoded across different layers in multilingual language models using Abstract Meaning Representation (AMR) features. We probe three transformer models—BERT (English-only), mBERT (multilingual), and XLM-RoBERTa—to understand where and how semantic roles are represented in their internal representations.
 
-1. load_dataset.py
+## Overview
 
-This file reads the raw AMR dataset (the weird text blocks with sentences + graphs) and turns it into a clean table.
+The project uses **probing** (supervised classification) to determine which layers of pre-trained language models best encode semantic features. We extract semantic role information from AMR graphs and train linear probes to predict these features from model embeddings at each layer.
 
-You give it: the AMR .txt file
-It gives you: a CSV with each sentence, its language, and simple AMR features (ARG0, ARG1, etc.) 
+### Research Question
 
-You can also choose to print json
+**Do non-English languages encode semantic information in different layers compared to English?**
 
-Basically: “ messy AMR file and give me something usable.”
+This hypothesis is tested by comparing probe performance across languages and model layers.
 
-2. preprocess.py
+## Methodology
 
-This file takes the sentences you just cleaned and runs them through mBERT.
+### 1. Data Processing
+- Processes AMR data from the MASSIVE dataset
+- Extracts semantic features: ARG0 (agent), ARG1 (patient), ARG2 (beneficiary), negation, and temporal markers
+- Organizes data by language for cross-lingual analysis
 
-We give it: the CSV from load_dataset.py
+### 2. Model Embedding Extraction
+- Extracts CLS token embeddings from all layers of three models:
+  - **BERT-base** (English-only)
+  - **mBERT** (multilingual BERT)
+  - **XLM-RoBERTa** (multilingual)
+- Captures representations from the embedding layer through all transformer layers
 
-It gives you:
+### 3. Probe Training
+- Trains linear probes (Logistic Regression) for each (layer, feature, language) combination
+- Evaluates probe accuracy and F1 scores to identify which layers best encode each semantic feature
+- Performs language-specific analysis to compare encoding patterns across languages
 
-the CLS embedding from every BERT layer
+### 4. Analysis & Visualization
+- Identifies the best-performing layer for each semantic feature per language
+- Compares English vs. non-English languages to test the hypothesis
+- Generates visualizations showing:
+  - Accuracy and F1 scores by layer for each feature
+  - Best layer heatmaps across languages
+  - English vs. non-English comparisons
 
-the labels in a separate array
+## Project Structure
 
-Basically: “Turn these sentences into actual model embeddings so we can probe them.”
+The codebase is organized into three main model directories:
+- **BERT**: English-only BERT analysis (Baseline)
+- **mBERT**: Multilingual BERT analysis
+- **XLM-R**: XLM-RoBERTa analysis
 
+Each directory contains preprocessing, probe training, and language-specific analysis pipelines. Results and visualizations are organized in corresponding data subdirectories.
 
-Current output:
-2236 sentences
+## Key Findings
 
-13 layers (embedding + 12 transformer layers in mBERT)
+The analysis reveals:
+- Which layers encode semantic information most effectively
+- Differences in encoding patterns between English and non-English languages
+- Model-specific variations in semantic representation across layers
 
-768-dimensional hidden size
+## Requirements
+
+See `requirements.txt` for dependencies. Main libraries include:
+- PyTorch and Transformers (for model loading)
+- scikit-learn (for probe training)
+- pandas and numpy (for data processing)
+- matplotlib and seaborn (for visualization)

@@ -1,10 +1,4 @@
-# train_probes.py
-#
-# What this file does:
-# - Load embeddings from each layer and semantic feature labels
-# - Train linear probes (LogisticRegression) for each (layer, feature) combination
-# - Evaluate probe accuracy and save results
-# - Optionally create visualizations showing which layers encode which features best
+
 
 import numpy as np
 import pandas as pd
